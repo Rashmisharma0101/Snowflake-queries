@@ -1,0 +1,25 @@
+Common & powerful use cases
+1️⃣ Top-N per group (VERY common interview question)
+
+👉 “Highest order per user”
+
+SELECT user_id, order_id, amount
+FROM demo_db.sales.orders
+QUALIFY ROW_NUMBER()
+        OVER (PARTITION BY user_id ORDER BY amount DESC) = 1;
+
+--------------------------------------------------------------------------------------
+SELECT user_id, order_id, amount
+FROM demo_db.sales.orders
+QUALIFY DENSE_RANK()
+        OVER (PARTITION BY user_id ORDER BY amount DESC) = 1;
+
+--------------------------------------------------------------------------------------
+Running totals
+SELECT order_date,
+       SUM(amount) OVER (ORDER BY order_date) AS running_revenue
+FROM demo_db.sales.orders
+QUALIFY running_revenue > 1000;
+
+
+
