@@ -1,0 +1,105 @@
+Step 1: Prepare a CSV file (outside Snowflake)
+
+On your laptop, create a file called:
+
+📄 orders.csv
+
+Paste this exactly:
+
+order_id,user_id,order_date,amount
+4,103,2024-01-10,900
+5,101,2024-01-12,400
+6,104,2024-01-15,1500
+
+
+Save it somewhere easy (Desktop / Downloads).
+
+Step 2: Create FILE FORMAT (tells Snowflake how CSV looks)
+
+In your worksheet, run:
+
+CREATE OR REPLACE FILE FORMAT my_csv_format
+TYPE = 'CSV'
+SKIP_HEADER = 1;
+
+
+✅ This means:
+
+File is CSV
+
+First row is column names
+
+Step 3: Create INTERNAL STAGE
+
+This is Snowflake’s temporary storage area.
+
+Run:
+
+CREATE OR REPLACE STAGE my_stage
+FILE_FORMAT = my_csv_format;
+
+
+You now have:
+
+An internal stage
+
+Inside Snowflake
+
+No cloud account needed
+
+Step 4: Upload CSV using Snowsight UI (important UI step)
+Do this carefully:
+
+Click Data (left sidebar)
+
+Click Stages
+
+Find MY_STAGE
+
+Click MY_STAGE
+
+Click + Files or Upload
+
+Select orders.csv
+
+Upload
+
+✅ You should now see orders.csv listed inside the stage.
+
+Step 5: Verify file is in stage (SQL check)
+
+Run this:
+
+LIST @my_stage;
+
+
+You should see:
+
+orders.csv
+
+
+If you don’t see it → stop and fix upload.
+
+Step 6: Load data into table (COPY INTO)
+
+Now run:
+
+COPY INTO demo_db.sales.orders
+FROM @my_stage/orders.csv
+FILE_FORMAT = (TYPE = 'CSV' SKIP_HEADER = 1);
+
+
+Expected message:
+
+3 rows loaded successfully
+
+Step 7: Verify loaded data
+
+Run:
+
+SELECT *
+FROM demo_db.sales.orders
+ORDER BY order_id;
+
+
+You should now see 6 rows total (3 old + 3 new).
